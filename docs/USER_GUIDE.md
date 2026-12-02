@@ -10,7 +10,9 @@ Enter a business name (2–100 characters) and password (8–128 characters). Op
 ## 2. Choose and dictate
 Select **Facture** (invoice) or **Reçu** (receipt). Click the microphone and describe the sale in French. The seller is already filled in. Text entry is available under **Préférer la saisie texte**.
 
-![Workspace](../media/screenshots/02_workspace.png)
+The v1.2 welcome guide explains the workflow and reads a complete example aloud. Use **Écouter le guide** to replay it or **English guide** for English instructions. Browser autoplay may require a click. The guide does not activate the microphone. English guidance is not automatic transaction translation.
+
+![Workspace (before the welcome guide was added)](../media/screenshots/02_workspace.png)
 
 ## 3. Follow extraction
 The interface shows listening, extraction, validation and result stages. The activity log displays actual processing events and elapsed time; token counts appear during model generation. These are operational events, not internal reasoning.
@@ -35,9 +37,11 @@ Select **Télécharger PDF**, **JSON** or **Ouvrir le PDF**. The voice settings 
 ![Export](../media/screenshots/07_export_controls.png)
 
 ## 7. History
-Open **Mes documents** to search, retrieve PDF/JSON files, create a new share link or revoke access. Confirmed documents persist locally across sessions; unconfirmed drafts are held in memory.
+Open **Mes documents** to navigate to the separate archive page. Search by surname, first name or reference (accents and case are ignored). Combine inclusive date ranges, document type, currency and temporary consultation status; choose the sort order and 10, 25 or 50 rows per page. Select **Rechercher** to apply filters or **Réinitialiser** to clear them. Retrieve PDF/JSON, create or renew a share link, or revoke access. Use **Retour au studio** to continue creating documents. Confirmed documents persist locally across sessions; server-side unconfirmed drafts are held in memory. Unsaved manual form changes are not preserved when leaving the studio.
 
-![History](../media/screenshots/08_history.png)
+![Dedicated document archive](../media/screenshots/08_history.png)
+
+Actual v1.1 archive page, retained in v1.2.
 
 ## 8. Temporary sharing
 Select **Partager 1 h**. Copy or share the URL. Renewing creates a new link and invalidates the old link; it also reactivates the fixed QR code for one hour. Revocation disables access. Downloaded copies cannot be revoked.

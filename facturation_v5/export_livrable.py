@@ -18,11 +18,11 @@ def main():
     if not a.sans_poids and (not (adapter/'adapter_config.json').is_file() or not (adapter/'adapter_model.safetensors').is_file()):p.error('Adaptateur safetensors sélectionné introuvable : '+str(adapter))
     with tempfile.TemporaryDirectory() as tmp:
         stage=Path(tmp)/'Facturation_Livrable';stage.mkdir();app=stage/'facturation_v5';app.mkdir();runtime=stage/'facturation_v3_local';runtime.mkdir()
-        for name in ('build_corpus.py','dialogue.py','documents.py','eval_v5.py','export_livrable.py','infer_v5.py','metier.py','modele.py','serveur.py','studio.py','tests_context_progress.py','tests_device.py','tests_dialogue_studio.py','tests_documents.py','tests_metier.py','tests_regression_v51.py','tests_serveur.py','tests_strict_qr.py','tests_studio.py','train_v5.py','verifier.py'):
+        for name in ('build_corpus.py','dialogue.py','documents.py','eval_v5.py','export_livrable.py','infer_v5.py','metier.py','modele.py','serveur.py','studio.py','tests_archive.py','tests_context_progress.py','tests_device.py','tests_dialogue_studio.py','tests_documents.py','tests_metier.py','tests_regression_v51.py','tests_serveur.py','tests_strict_qr.py','tests_studio.py','train_v5.py','verifier.py'):
             shutil.copy2(ROOT/name,app/name)
         for name in ('README.md','README_V51.md','README_LIVRABLE.md','SOUMISSION_DEVPOST.md','DEMO.md','README_STUDIO.md','requirements_studio.txt','PROVENANCE.md'):
             shutil.copy2(ROOT/name,app/name)
-        for folder, names in (('web',('index.html','style.css','app.js')),('data',('audit.json','dialogues_regression.json','sft_nouveaux.json','sft_test.json','sft_train.json','sft_validation.json'))):
+        for folder, names in (('web',('index.html','style.css','app.js','archive.html','archive.css','archive.js')),('data',('audit.json','dialogues_regression.json','sft_nouveaux.json','sft_test.json','sft_train.json','sft_validation.json'))):
             (app/folder).mkdir()
             for name in names:shutil.copy2(ROOT/folder/name,app/folder/name)
         for name in ('engine_resume.py','common_v1.py','loss_utils.py','requirements_local.txt'):

@@ -67,7 +67,9 @@ Une répétition explicative du même produit n'invalide plus son nom. Le moteur
 
 ## Contexte conversationnel et activité en direct
 
-Le prompt système historique reste inchangé par défaut. Les réponses simples (quantité, paiement, etc.) sont appliquées directement lorsqu'elles sont non ambiguës. Pour un complément riche, le modèle reçoit la transcription initiale et les précisions acceptées, avec leurs champs et la dernière réponse. Le moteur vérifie les faits dans les textes utilisateur et protège les valeurs déjà vérifiées. Les tours refusés ne deviennent pas des faits. `--reextract-all` force également une réextraction contextuelle après les réponses simples acceptées : expérimental, plus lent ; aucune annulation d'une réponse simple vérifiée si la réextraction échoue.
+The historical system prompt remains the default. Initial extraction uses the original sale. Subsequent complex turns use the verified draft JSON, pending fields and the latest clarification instead of replaying the transcript. Unverified products, quantities and amounts are masked. Original text remains server-side for evidence checks; rejected turns are not promoted to facts. Simple answers are applied directly; `--reextract-all` optionally audits them using the same JSON context and cannot undo a verified direct answer. This new input format needs real-model validation. The initial raw text is still needed locally for recovering an omitted fact.
+
+The workspace includes a static spoken quick-start guide in French and an optional English guide. It attempts playback once on first entry, subject to browser autoplay restrictions; the replay button works after a click. The guide never records audio or calls the model. Transaction understanding remains French; no automatic translation or additional translation API is bundled.
 
 L'interface affiche les événements réels de transcription, extraction, contrôle, résultat et génération PDF. Un journal HTTP conserve les événements même quand le contrôle est plus court que l'intervalle de sondage ; un compteur affiche le temps et, pendant une génération réelle, le nombre de tokens produits. Il ne s'agit pas de la chaîne de pensée du modèle. Le compteur est absent pour les traitements sans génération LLM.
 
@@ -78,3 +80,14 @@ Le cas « véhicule » extrait pour « voiture » est normalisé uniquement en p
 `python facturation_v5/studio.py --prompt-original` utilise CUDA en priorité et le CPU en l'absence de CUDA. En cas de saturation CUDA signalée par PyTorch, le mode automatique réessaie l'extraction sur CPU avec le même adaptateur et conserve ce mode jusqu'au redémarrage. `--gpu` force CUDA sans repli ; `--cpu --cpu-threads 2` évite la VRAM. Le LLM est chargé à la première extraction, pas pendant l'inscription. Sur CPU, les poids sont chargés en FP32 : prévoir suffisamment de RAM et une latence supérieure. Les erreurs non liées à la mémoire CUDA ne déclenchent pas de repli.
 
 L'inscription comporte des indications, une validation des champs, un aperçu du logo et un état de traitement. Le suivi du périphérique et les événements d'extraction restent visibles. Le design respecte les préférences de réduction des animations. Exécuter `python facturation_v5/tests_device.py` (périphériques et OOM simulés).
+
+
+## Dedicated document archive (v1.1)
+
+The **Mes documents** button opens `/documents`, a separate authenticated page. Search by surname, first name, or reference, with accent/case-insensitive token matching. Dates are inclusive; filter invoice/receipt, currency, active/inactive temporary consultation, sort, and select 10/25/50 rows per page. The authenticated owner is taken from the session, not the request. SQLite performs count and pagination without reading PDF blobs or returning bearer hashes. Existing databases require no destructive migration. The legacy history API remains for compatibility. The voice studio keeps its original prompt and model. Unsaved edits trigger a navigation warning; server-side drafts remain in RAM until logout or server restart. Browser cancellations no longer trigger a second response on a disconnected socket. A disconnected response does not roll back a completed save: reload or check history before retrying.
+
+Run `python facturation_v5/tests_archive.py` and `python -m unittest discover -s facturation_v5 -p 'tests_*.py'`. 53 Python/HTTP tests passed under Linux, including simulated Windows 10053. Browser navigation was blocked in the test environment; verify the actual page on Windows.
+
+## v1.2 JSON memory verification
+
+Run `python -m unittest discover -s facturation_v5 -p "tests_*.py" -v` from the project root. 55 tests passed in Linux, including seven successive clarifications with deliberately incomplete simulated model responses, and masking unverified fields in the prompt. Browser audio, Windows and the trained model require manual validation.

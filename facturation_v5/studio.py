@@ -3,7 +3,7 @@ import argparse, base64, hashlib, hmac, json, re, secrets, sqlite3, threading, w
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 from serveur import Workspace, ROOT, choose
 from documents import Documents
 from urllib.parse import quote
@@ -80,7 +80,11 @@ def make_server(extract,mode,port=8766,db=None,share_base=None,reextract_all=Fal
             for k,v in {'Content-Type':kind,'Content-Length':str(len(b)),'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"}.items():self.send_header(k,v)
             if cookie:self.send_header('Set-Cookie',cookie)
             if filename:self.send_header('Content-Disposition',f'{"inline" if inline else "attachment"}; filename="{filename}"')
-            self.end_headers();self.wfile.write(b)
+            try:self.end_headers();self.wfile.write(b)
+            except (ConnectionError,TimeoutError):
+                self.close_connection=True
+                # Client cancelled/reloaded. Do not attempt a second response.
+
         def token(self):
             try:c=SimpleCookie(self.headers.get('Cookie',''));return c['studio'].value if 'studio' in c else None
             except Exception:return None
@@ -93,13 +97,22 @@ def make_server(extract,mode,port=8766,db=None,share_base=None,reextract_all=Fal
                 row=(docs.public_qr if p.startswith('/q/') else docs.public)(p[3:]);return self.send(row['pdf'],kind='application/pdf',filename=row['id']+'.pdf',inline=p.startswith('/q/')) if row else self.send({'error':'Lien expiré ou indisponible. Demandez un nouveau lien au vendeur.'},410)
             if p=='/api/progress':
                 token=self.token();return self.send(snapshot(token)) if token in sessions else self.send({'error':'Connexion requise'},401)
-            static={'/':('index.html','text/html'),'/app.js':('app.js','application/javascript'),'/style.css':('style.css','text/css')}
+            static={'/':('index.html','text/html'),'/app.js':('app.js','application/javascript'),'/style.css':('style.css','text/css'),'/documents':('archive.html','text/html'),'/archive.js':('archive.js','application/javascript'),'/archive.css':('archive.css','text/css')}
             if p in static:
                 f,k=static[p];return self.send((ROOT/'web'/f).read_bytes(),kind=k+'; charset=utf-8')
             with lock:
                 s=sessions.get(self.token())
                 if p=='/api/state':return self.send(self.state(s) if s else {'profile':None,'mode':runtime_mode()})
                 if not s:return self.send({'error':'Connexion requise'},401)
+                if p=='/api/archive':
+                    try:
+                        query=urlsplit(self.path).query
+                        if len(query)>2500:raise ValueError('Recherche trop longue.')
+                        result=docs.archive(s['profile']['name'],parse_qs(query,keep_blank_values=True,max_num_fields=12))
+                        return self.send({**result,'seller':s['profile']['name']})
+                    except ValueError as e:return self.send({'error':str(e)},422)
+                    except sqlite3.OperationalError:
+                        return self.send({'error':'Archives temporairement indisponibles. Actualisez dans quelques instants.'},503)
                 if p=='/api/history':return self.send({'documents':docs.list(s['profile']['name'])})
                 if p.startswith('/api/document/'):
                     parts=p.split('/')
@@ -173,6 +186,7 @@ def make_server(extract,mode,port=8766,db=None,share_base=None,reextract_all=Fal
                         emit(final,detail,done=True)
                         r={**r,'progress':snapshot(current.token)}
                     return self.send({**r,'mode':runtime_mode(),'profile':s['profile'],'document_type':s['type']},422 if r.get('form_errors') else 200)
+            except (ConnectionError,TimeoutError):self.close_connection=True
             except (ValueError,TypeError,KeyError,AttributeError) as e:return self.send({'error':str(e)},422)
             except sqlite3.OperationalError as e:
                 print('Studio:',type(e).__name__,str(e)[:300],flush=True)
@@ -214,14 +228,16 @@ def share_server(docs,port,bind):
                 body=row['pdf'];self.send_response(200);self.send_header('Content-Type','application/pdf');self.send_header('Content-Disposition',f'{"inline" if p.startswith("/q/") else "attachment"}; filename="{row["id"]}.pdf"')
             else:
                 body='Lien expiré ou indisponible. Demandez un nouveau lien au vendeur.'.encode();self.send_response(410);self.send_header('Content-Type','text/plain; charset=utf-8')
-            self.send_header('Cache-Control','no-store');self.send_header('Referrer-Policy','no-referrer');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+            self.send_header('Cache-Control','no-store');self.send_header('Referrer-Policy','no-referrer');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(body)))
+            try:self.end_headers();self.wfile.write(body)
+            except (ConnectionError,TimeoutError):self.close_connection=True
     class ShareServer(ThreadingHTTPServer):
         daemon_threads=False
         block_on_close=True
     return ShareServer((bind,port),Public)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--demo',action='store_true');p.add_argument('--offline',action='store_true');p.add_argument('--port',type=int,default=8766);p.add_argument('--no-browser',action='store_true');p.add_argument('--share-lan',action='store_true',help='Expose uniquement les PDF partagés sur le réseau local');p.add_argument('--share-base',help='URL de partage, par exemple http://192.168.1.5:8767 ou URL HTTPS du tunnel');p.add_argument('--share-port',type=int,default=8767);p.add_argument('--prompt-original',action='store_true',help='Prompt historique (par défaut).');p.add_argument('--prompt-guided',action='store_true',help='Second essai guidé expérimental, désactivé par défaut.');p.add_argument('--reextract-all',action='store_true',help='Repasser même les précisions simples au modèle avec le contexte complet ; plus lent.');device_group=p.add_mutually_exclusive_group();device_group.add_argument('--cpu',action='store_true',help='Forcer le CPU, sans utiliser la VRAM.');device_group.add_argument('--gpu',action='store_true',help='Forcer CUDA, sans repli automatique.');p.add_argument('--cpu-threads',type=int,default=2);p.add_argument('--adapter');p.add_argument('--format',choices=['legacy','v5']);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--demo',action='store_true');p.add_argument('--offline',action='store_true');p.add_argument('--port',type=int,default=8766);p.add_argument('--no-browser',action='store_true');p.add_argument('--share-lan',action='store_true',help='Expose uniquement les PDF partagés sur le réseau local');p.add_argument('--share-base',help='URL de partage, par exemple http://192.168.1.5:8767 ou URL HTTPS du tunnel');p.add_argument('--share-port',type=int,default=8767);p.add_argument('--prompt-original',action='store_true',help='Prompt historique (par défaut).');p.add_argument('--prompt-guided',action='store_true',help='Second essai guidé expérimental, désactivé par défaut.');p.add_argument('--reextract-all',action='store_true',help='Repasser même les précisions simples au modèle avec le brouillon JSON ; plus lent.');device_group=p.add_mutually_exclusive_group();device_group.add_argument('--cpu',action='store_true',help='Forcer le CPU, sans utiliser la VRAM.');device_group.add_argument('--gpu',action='store_true',help='Forcer CUDA, sans repli automatique.');p.add_argument('--cpu-threads',type=int,default=2);p.add_argument('--adapter');p.add_argument('--format',choices=['legacy','v5']);a=p.parse_args()
     if a.demo:
         from tests_metier import fixture
         extract=lambda q:(fixture(q),'EXTRACTION SIMULÉE');mode='simulation'

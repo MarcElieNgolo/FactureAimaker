@@ -28,7 +28,7 @@ class ContextTests(unittest.TestCase):
         s=w.reply('Wave');self.assertEqual(len(calls),1);self.assertEqual(s['data']['moyen_paiement'],'Wave')
         s=w.reply('Ça peut pas Nigou Ivan');self.assertIsNone(s['data']['client']['prenom']);self.assertEqual(len(calls),1)
         s=w.reply('Le client s’appelle Dubois Ivan. Il a payé par Wave.')
-        self.assertEqual(len(calls),2);self.assertTrue(calls[1].startswith(initial));self.assertIn('Wave',calls[1]);self.assertNotIn('Nigou',calls[1]);self.assertIn('Dubois Ivan',calls[1]);self.assertFalse(s['errors'],s);self.assertEqual(s['totals']['total'],'8000')
+        self.assertEqual(len(calls),2);self.assertNotIn(initial,calls[1]);self.assertIn('brouillon',calls[1]);self.assertIn('Wave',calls[1]);self.assertNotIn('Nigou',calls[1]);self.assertIn('Dubois Ivan',calls[1]);self.assertFalse(s['errors'],s);self.assertEqual(s['totals']['total'],'8000')
     def test_contextual_recovery_and_no_price_override(self):
         q='[Type=Facture,Vendeur:Q] Dubois Ivan achète une chaise à 8000 FCFA.'
         calls=[]
@@ -47,6 +47,38 @@ class ContextTests(unittest.TestCase):
         w.new('[Type=Facture,Vendeur:Q] Dubois achète une chaise à 8000 FCFA.')
         s=w.reply('Ivan');self.assertEqual(s['data']['client']['prenom'],'Ivan');self.assertEqual(len(calls),2)
         s=w.reply('Wave');self.assertEqual(s['data']['moyen_paiement'],'Wave');self.assertEqual(len(calls),3);self.assertIn('Ivan',calls[2]);self.assertFalse(s['errors'],s)
+
+    def test_long_json_memory_with_unreliable_model(self):
+        calls=[]
+        original='[Type=Facture,Vendeur:Q] Dubois achète chaise et table.'
+        def extract(q):
+            calls.append(q)
+            # Simulated model continually forgets the previously accepted answers.
+            return candidate('Dubois',None,[art('Chaise',None),art('Table',None)]),'sim'
+        w=Workspace(extract,'simulation',reextract_all=True);w.new(original)
+        for answer in ['Ivan','FCFA','Wave','2','8000 FCFA unitaire','3','12000 FCFA unitaire']:
+            s=w.reply(answer)
+        self.assertEqual(len(calls),8)
+        self.assertFalse(s['errors'],s);self.assertEqual(s['totals']['total'],'52000')
+        for text in calls[1:]:
+            self.assertNotIn(original,text)
+            payload=json.loads(text.splitlines()[-1]);self.assertIn('brouillon',payload)
+            self.assertNotIn('Précision du client',text)
+        last=json.loads(calls[-1].splitlines()[-1]);d=last['brouillon']
+        self.assertEqual(d['client'],{'nom':'Dubois','prenom':'Ivan'})
+        self.assertEqual(d['moyen_paiement'],'Wave');self.assertEqual(d['devise'],'FCFA')
+        self.assertEqual(d['articles'][0]['prix']['montant'],8000)
+        self.assertEqual(d['articles'][1]['quantite'],3)
+        self.assertEqual(last['nouvelle_precision'],'12000 FCFA unitaire')
+    def test_memory_masks_unverified_proposals(self):
+        from dialogue import context_snapshot, contextual_text
+        w=Workspace(lambda q:(candidate('Dubois','Faux',[art('Article 1',99,pu=99999)]),'sim'),'simulation')
+        w.new('[Type=Facture,Vendeur:Q] Client Dubois.')
+        data=context_snapshot(w.session);a=data['brouillon']['articles'][0]
+        self.assertIsNone(a['produit']);self.assertIsNone(a['quantite']);self.assertIsNone(a['prix']['montant']);self.assertIsNone(data['brouillon']['client']['prenom'])
+        text=contextual_text(w.session,'Texte avec "guillemets" et \nretour','test',w.original)
+        payload=json.loads(text.splitlines()[-1]);self.assertEqual(payload['nouvelle_precision'],'Texte avec "guillemets" et \nretour')
+        self.assertNotIn('99999',text)
 
 class ProgressTests(unittest.TestCase):
     def test_live_and_completed_events(self):

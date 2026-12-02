@@ -3,7 +3,7 @@
 ## Requirements
 Windows, Python 3.11, a recent Edge or Chrome browser, sufficient RAM and disk space, microphone for voice input. NVIDIA CUDA is optional. Development hardware: GTX 1660 Ti (6 GB). CPU inference is slower and uses FP32. No API key is required for local model inference.
 
-Download the [release](https://github.com/MarcElieNgolo/FactureAimaker/releases/tag/v1.0.0), extract it, and open PowerShell inside the extracted `Facturation_Livrable` directory. Do not install into the original development directory.
+Download the [release](https://github.com/MarcElieNgolo/FactureAimaker/releases/latest), extract it, and open PowerShell inside the extracted `Facturation_Livrable` directory. Do not install into the original development directory.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -42,3 +42,9 @@ Install `requirements_studio.txt` and run `python .\facturation_v5\studio.py --d
 - PowerShell activation blocked: use `.venv\Scripts\python.exe` directly instead of `python`.
 
 Stop the server with Ctrl+C. Back up the SQLite database with the server stopped. Do not publish it.
+
+- If the browser disconnects during PDF generation, reload the workspace or check **Mes documents** before retrying; the document may already have been saved.
+- The archive page does not require model inference. Date ranges and pagination are validated on the server.
+
+## v1.2 welcome and context
+No new dependency is required. The historical system prompt is retained. Use `--reextract-all` only to audit every accepted clarification with the model; normal mode is faster. The spoken guide may require a browser click. The English guide does not translate transaction input.

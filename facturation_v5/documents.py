@@ -1,5 +1,6 @@
 """Immutable confirmed documents, private history and rotating bearer links."""
-import base64, hashlib, io, json, re, secrets, sqlite3, threading, time
+import base64, hashlib, io, json, re, secrets, sqlite3, threading, time, unicodedata
+from datetime import date
 from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -13,6 +14,34 @@ from urllib.parse import urlsplit
 from serveur import validate, PAY
 
 TTL=3600
+
+def search_key(value):
+    text=unicodedata.normalize('NFKD',str(value or '').casefold())
+    return ' '.join(re.sub(r"[^\w]+",' ',''.join(c for c in text if not unicodedata.combining(c))).split())
+
+def archive_filters(params):
+    allowed={'q','nom','prenom','type','from','to','sort','page','size','devise','share'}
+    if set(params)-allowed or any(len(v)!=1 for v in params.values()):raise ValueError('Filtres inconnus ou répétés.')
+    f={k:v[0].strip() for k,v in params.items()}
+    for k in ('q','nom','prenom'):
+        if len(f.get(k,''))>120:raise ValueError('Recherche limitée à 120 caractères.')
+        if f.get(k) and not search_key(f[k]):raise ValueError('Saisissez au moins une lettre ou un chiffre pour rechercher.')
+    for k in ('from','to'):
+        v=f.get(k,'')
+        if v:
+            try:
+                if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',v):raise ValueError()
+                date.fromisoformat(v)
+            except ValueError:raise ValueError('Date invalide (AAAA-MM-JJ).')
+    if f.get('from') and f.get('to') and f['from']>f['to']:raise ValueError('La date de début doit précéder ou égaler la date de fin.')
+    for k,values in [('type',('','Facture','Reçu')),('devise',('','FCFA','EUR','USD')),('share',('','active','inactive')),('sort',('recent','oldest','name'))]:
+        if f.get(k,'recent' if k=='sort' else '') not in values:raise ValueError('Filtre invalide : '+k)
+    try:
+        f['page']=int(f.get('page','1'));f['size']=int(f.get('size','10'))
+        if not 1<=f['page']<=1000000 or f['size'] not in (10,25,50):raise ValueError()
+    except ValueError:raise ValueError('Pagination invalide (10, 25 ou 50 documents par page).')
+    return f
+
 
 def pdf_document(c,logo=None,qr_url=None):
     out=io.BytesIO(); styles=getSampleStyleSheet(); ink=colors.HexColor('#183a32'); green=colors.HexColor('#155b49'); gray=colors.HexColor('#65736f'); pale=colors.HexColor('#eff5f1'); line=colors.HexColor('#dce5df')
@@ -70,6 +99,7 @@ class Documents:
     def __init__(self,path,clock=time.time):
         self.db=sqlite3.connect(path,timeout=8,check_same_thread=False);self.db.row_factory=sqlite3.Row;self.lock=threading.RLock();self.clock=clock
         self.db.execute("PRAGMA busy_timeout=8000")
+        self.db.create_function("search_key",1,search_key,deterministic=True)
         with self.db:
             self.db.execute('CREATE TABLE IF NOT EXISTS documents (id TEXT PRIMARY KEY, owner TEXT NOT NULL COLLATE NOCASE, created REAL NOT NULL, payload TEXT NOT NULL, pdf BLOB NOT NULL, share_hash TEXT UNIQUE, expires REAL)')
             self.db.execute('CREATE INDEX IF NOT EXISTS documents_owner ON documents(owner,created)')
@@ -96,6 +126,36 @@ class Documents:
             for r in rows:
                 c=json.loads(r['payload']);d=c['document'];out.append({'id':r['id'],'date':c['date'],'type':d['type_document'],'client':d['client']['nom']+' '+d['client']['prenom'],'total':c['totaux']['total'],'devise':c['totaux']['devise'],'expires':r['expires'],'share_active':bool(r['expires'] and r['expires']>now)})
             return out
+    def archive(self,owner,params):
+        f=archive_filters(params); now=self.clock()
+        # Only owner-scoped metadata is searched; PDF blobs and bearer hashes never leave SQLite.
+        cols={k:"json_extract(payload,'"+v+"')" for k,v in {'nom':'$.document.client.nom','prenom':'$.document.client.prenom','date':'$.date','type':'$.document.type_document','devise':'$.totaux.devise','total':'$.totaux.total'}.items()}
+        clauses=['owner=?']; args=[owner]
+        for key in ('nom','prenom'):
+            for word in search_key(f.get(key)).split():
+                clauses.append(f'instr(search_key({cols[key]}),?)>0');args.append(word)
+        combined="search_key(coalesce("+cols['nom']+",'')||' '||coalesce("+cols['prenom']+",'')||' '||id)"
+        for word in search_key(f.get('q')).split():
+            clauses.append(f'instr({combined},?)>0');args.append(word)
+        for key in ('type','devise'):
+            if f.get(key):clauses.append(cols[key]+'=?');args.append(f[key])
+        for key,op in [('from','>='),('to','<=')]:
+            if f.get(key):clauses.append(cols['date']+op+'?');args.append(f[key])
+        if f.get('share'):
+            clauses.append('expires>?' if f['share']=='active' else '(expires IS NULL OR expires<=?)');args.append(now)
+        where=' AND '.join(clauses)
+        order={'recent':cols['date']+' DESC, created DESC, id DESC','oldest':cols['date']+' ASC, created ASC, id ASC','name':'search_key('+cols['nom']+'), search_key('+cols['prenom']+'), created DESC, id DESC'}[f.get('sort','recent')]
+        fields=','.join(v+' AS '+k for k,v in cols.items())
+        with self.lock,self.db:
+            # Snapshot count and page together, including across other SQLite connections.
+            self.db.execute('BEGIN')
+            total=self.db.execute('SELECT count(*) FROM documents WHERE '+where,args).fetchone()[0]
+            pages=max(1,(total+f['size']-1)//f['size']);page=min(f['page'],pages)
+            rows=self.db.execute('SELECT id,expires,'+fields+' FROM documents WHERE '+where+' ORDER BY '+order+' LIMIT ? OFFSET ?',args+[f['size'],(page-1)*f['size']]).fetchall()
+        result=[]
+        for r in rows:
+            d=dict(r);d['client']=d['nom']+' '+d['prenom'];d['share_active']=bool(d['expires'] and d['expires']>now);result.append(d)
+        return {'documents':result,'total':total,'page':page,'pages':pages,'size':f['size']}
     def get(self,owner,id):
         with self.lock:return self.db.execute('SELECT * FROM documents WHERE owner=? AND id=?',(owner,id)).fetchone()
     def share(self,owner,id):

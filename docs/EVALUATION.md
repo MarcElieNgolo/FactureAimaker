@@ -20,3 +20,9 @@ python .\facturation_v5\tests_dialogue_studio.py
 ```
 
 Try a fictional sale: `Monsieur Koné Ibrahim a acheté une table à 4000 francs CFA.` Supply Wave when asked. Expected total: 4,000 FCFA. Then try multiple items, ambiguous global/unit pricing, missing payment and mixed currencies. Verify the PDF, history, renewal and revocation. Record actual outcomes; do not assume all scenarios pass.
+
+## v1.1 archive regression
+A fresh Linux run completed 53 Python/HTTP tests successfully, including an archive scenario with 24 owner-scoped documents, a separate seller, accent-insensitive name search, inclusive dates, pagination, parameter validation, access isolation, link revocation and a simulated Windows 10053 disconnect. The JavaScript syntax checks passed. Real browser navigation was blocked by the test environment; the updated interface still needs Windows testing. These checks are not model accuracy measurements.
+
+## v1.2 JSON memory
+55 Python/HTTP tests passed in Linux, including a seven-clarification dialogue with an intentionally forgetful simulated model and a check that unverified fields and previous rejected guesses are not injected into the JSON memory. This does not establish real model accuracy. The new context format and browser audio require Windows manual validation. The user-provided v1.1 archive screenshot confirms the dedicated archive page was displayed on Windows.

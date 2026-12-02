@@ -1,5 +1,5 @@
 """Conservative multi-field continuation; only evidence-backed proposals are merged."""
-import copy,re
+import copy,re,json
 from metier import HEADER, AMOUNT, BARE_AMOUNT, Session, norm, payments, currencies, payment_negated, product_pattern, identity_ok
 
 
@@ -104,14 +104,28 @@ def grounded_subset(s):
     s.result();return s
 
 
-def contextual_text(original, accepted, latest, task):
-    # Use the original training prompt, not an alternative system instruction.
-    # Field/line labels disambiguate short replies; no assistant guesses or questions.
-    parts=[original]
-    for label,utterance in accepted:
-        parts.append('Précision du client ('+label+') : '+utterance)
-    parts.append('Nouvelle précision du client ('+task+') : '+latest)
-    return '\n'.join(parts)
+def context_snapshot(session):
+    """Only trusted current values enter the next model prompt, never guesses or old turns.
+    Preserve line positions and known ambiguous prices; unknowns remain null.
+    """
+    s=copy.deepcopy(session)
+    tasks=s.tasks()
+    d=copy.deepcopy(s.d)
+    for i,a in enumerate(d['articles']):
+        if i not in s.product_verified:a['produit']=None
+        if i not in s.qty_verified:a['quantite']=None;a['unite']=None
+        if i not in s.price_verified:a['prix']={'montant':None,'nature':'absent','devise':None}
+    return {'brouillon':d,'champs_a_completer':[{'champ':k,**({'article':i+1} if i is not None else {})} for k,i in tasks]}
+
+
+def contextual_text(session, latest, task, original=''):
+    """Keep the historical system prompt. The user payload is a compact JSON state + new reply."""
+    m=HEADER.match(original)
+    prefix=m.group()+'\n' if m else ''
+    packet=context_snapshot(session)
+    packet['question_en_attente']=task
+    packet['nouvelle_precision']=latest
+    return prefix+'Complète uniquement les informations manquantes avec la nouvelle précision. Conserve les valeurs du brouillon et toutes ses lignes. Ne devine rien. Retourne le JSON habituel.\n'+json.dumps(packet,ensure_ascii=False,separators=(',',':'),allow_nan=False)
 
 
 def task_label(session):

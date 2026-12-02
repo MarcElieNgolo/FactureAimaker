@@ -111,7 +111,7 @@ class Workspace:
         if not ok and compound and not self.session.conflict and not self.session.tasks():
             notice='Le brouillon est déjà complet. Pour une autre vente, choisissez Nouveau document ; pour une correction, indiquez le champ précis.'
         elif not ok and not self.session.conflict and (compound or (self.session.pending and self.session.pending[0]=='articles')):
-            # The original transcript plus accepted clarifications are given to the LLM.
+            # The current verified JSON and latest clarification are given to the LLM.
             # A rejected turn is never retained as accepted evidence. Evidence for a new
             # proposal is checked against the original and the newest turn separately.
             # Do not reinterpret a suspicious name fragment or a bare yes as a name.
@@ -140,9 +140,9 @@ class Workspace:
         self.add_response();return self.state(notice)
     def contextual_extract(self,q,label,before):
         self._context_called=True
-        prompt=contextual_text(self.original,self.accepted,q,label)
+        prompt=contextual_text(before,q,label,self.original)
         if len(prompt)>16000:return False,'Conversation trop longue pour une nouvelle extraction sûre. Complétez le formulaire ou recommencez la vente.'
-        self.emit('extraction','Relecture de la vente initiale et des précisions déjà acceptées.')
+        self.emit('extraction','Mémoire JSON : chargement des données vérifiées et de la nouvelle précision.')
         raw,rawtext=self.extract(prompt)
         self.emit('validation','Comparaison avec les données déjà vérifiées, sans écrasement.')
         if not isinstance(raw,dict):return False,'La réponse IA n’est pas un JSON exploitable ; aucune donnée modifiée.'
