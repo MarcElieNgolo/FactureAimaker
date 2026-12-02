@@ -1,0 +1,1167 @@
+[
+  {
+    "id": "clarifications_successives",
+    "requete_initiale": "[Type=Reçu,Vendeur:ETS Ivoire] Monsieur Fofana a pris 4 téléphones à 200000 FCFA.",
+    "extraction_simulee": {
+      "statut": "incomplet",
+      "donnees_partielles": {
+        "type_document": "Reçu",
+        "nom_vendeur": "ETS Ivoire",
+        "client": {
+          "nom": "Fofana",
+          "prenom": null
+        },
+        "devise": "FCFA",
+        "moyen_paiement": null,
+        "remise_pourcent": 0,
+        "tva_pourcent": 0,
+        "conditions_paiement": null,
+        "articles": [
+          {
+            "produit": "Téléphone",
+            "quantite": 4,
+            "unite": "pièce",
+            "prix_unitaire": null,
+            "prix_total_ligne": null,
+            "prix_mentionne": 200000
+          }
+        ]
+      },
+      "infos_manquantes": [
+        "clarification_prix_unitaire_ou_total"
+      ],
+      "question_utilisateur": "Question erronée du modèle"
+    },
+    "statut_initial": "incomplet",
+    "tours": [
+      {
+        "utilisateur": "Ibrahim",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Reçu",
+            "nom_vendeur": "ETS Ivoire",
+            "client": {
+              "nom": "Fofana",
+              "prenom": "Ibrahim"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": null,
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Téléphone",
+                "quantite": 4,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null,
+                "prix_mentionne": 200000
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "moyen_paiement",
+            "clarification_prix_unitaire_ou_total"
+          ],
+          "question_utilisateur": "Quel moyen de paiement a été utilisé ?"
+        }
+      },
+      {
+        "utilisateur": "Wave",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Reçu",
+            "nom_vendeur": "ETS Ivoire",
+            "client": {
+              "nom": "Fofana",
+              "prenom": "Ibrahim"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": "Wave",
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Téléphone",
+                "quantite": 4,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null,
+                "prix_mentionne": 200000
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "clarification_prix_unitaire_ou_total"
+          ],
+          "question_utilisateur": "Pour l’article 1 (Téléphone), les 200000 FCFA correspondent-ils au prix unitaire ou au montant global ?"
+        }
+      },
+      {
+        "utilisateur": "oui",
+        "accepte": false,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Reçu",
+            "nom_vendeur": "ETS Ivoire",
+            "client": {
+              "nom": "Fofana",
+              "prenom": "Ibrahim"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": "Wave",
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Téléphone",
+                "quantite": 4,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null,
+                "prix_mentionne": 200000
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "clarification_prix_unitaire_ou_total"
+          ],
+          "question_utilisateur": "Pour l’article 1 (Téléphone), les 200000 FCFA correspondent-ils au prix unitaire ou au montant global ?"
+        }
+      },
+      {
+        "utilisateur": "c’est le prix global",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Reçu",
+          "nom_vendeur": "ETS Ivoire",
+          "client": {
+            "nom": "Fofana",
+            "prenom": "Ibrahim"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": "Wave",
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Téléphone",
+              "quantite": 4,
+              "unite": "pièce",
+              "prix_unitaire": null,
+              "prix_total_ligne": 200000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "reponses_groupees",
+    "requete_initiale": "[Type=Reçu,Vendeur:ETS Ivoire] Monsieur Fofana a pris 4 téléphones à 200000 FCFA.",
+    "extraction_simulee": {
+      "statut": "incomplet",
+      "donnees_partielles": {
+        "type_document": "Reçu",
+        "nom_vendeur": "ETS Ivoire",
+        "client": {
+          "nom": "Fofana",
+          "prenom": null
+        },
+        "devise": "FCFA",
+        "moyen_paiement": null,
+        "remise_pourcent": 0,
+        "tva_pourcent": 0,
+        "conditions_paiement": null,
+        "articles": [
+          {
+            "produit": "Téléphone",
+            "quantite": 4,
+            "unite": "pièce",
+            "prix_unitaire": null,
+            "prix_total_ligne": null,
+            "prix_mentionne": 200000
+          }
+        ]
+      },
+      "infos_manquantes": [
+        "clarification_prix_unitaire_ou_total"
+      ],
+      "question_utilisateur": "Question erronée du modèle"
+    },
+    "statut_initial": "incomplet",
+    "tours": [
+      {
+        "utilisateur": "Ibrahim; Wave; oui",
+        "accepte": false,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Reçu",
+            "nom_vendeur": "ETS Ivoire",
+            "client": {
+              "nom": "Fofana",
+              "prenom": null
+            },
+            "devise": "FCFA",
+            "moyen_paiement": null,
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Téléphone",
+                "quantite": 4,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null,
+                "prix_mentionne": 200000
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "prenom_client",
+            "moyen_paiement",
+            "clarification_prix_unitaire_ou_total"
+          ],
+          "question_utilisateur": "Quel est le prénom du client ?"
+        }
+      },
+      {
+        "utilisateur": "Ibrahim; Wave; global",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Reçu",
+          "nom_vendeur": "ETS Ivoire",
+          "client": {
+            "nom": "Fofana",
+            "prenom": "Ibrahim"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": "Wave",
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Téléphone",
+              "quantite": 4,
+              "unite": "pièce",
+              "prix_unitaire": null,
+              "prix_total_ligne": 200000
+            }
+          ]
+        }
+      },
+      {
+        "utilisateur": "finalement remise de 10 %",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Reçu",
+          "nom_vendeur": "ETS Ivoire",
+          "client": {
+            "nom": "Fofana",
+            "prenom": "Ibrahim"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": "Wave",
+          "remise_pourcent": 10,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Téléphone",
+              "quantite": 4,
+              "unite": "pièce",
+              "prix_unitaire": null,
+              "prix_total_ligne": 200000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "recu_sans_paiement",
+    "requete_initiale": "[Type=Reçu,Vendeur:Quincaillerie Centrale] Koné Ibrahim achète 5 sacs de ciment à 4500 FCFA l’unité.",
+    "extraction_simulee": {
+      "statut": "incomplet",
+      "donnees_partielles": {
+        "type_document": "Facture",
+        "nom_vendeur": "ETS Ivoire",
+        "client": {
+          "nom": "Koné",
+          "prenom": "Ibrahim"
+        },
+        "devise": "FCFA",
+        "moyen_paiement": null,
+        "remise_pourcent": 0,
+        "tva_pourcent": 0,
+        "conditions_paiement": null,
+        "articles": [
+          {
+            "produit": "Ciment",
+            "quantite": 5,
+            "unite": "sac",
+            "prix_unitaire": 4500,
+            "prix_total_ligne": null
+          }
+        ]
+      },
+      "infos_manquantes": [
+        "clarification_prix_unitaire_ou_total"
+      ],
+      "question_utilisateur": "Question erronée du modèle"
+    },
+    "statut_initial": "incomplet",
+    "tours": [
+      {
+        "utilisateur": "en espèces",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Reçu",
+          "nom_vendeur": "Quincaillerie Centrale",
+          "client": {
+            "nom": "Koné",
+            "prenom": "Ibrahim"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": "Espèces",
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Ciment",
+              "quantite": 5,
+              "unite": "sac",
+              "prix_unitaire": 4500,
+              "prix_total_ligne": null
+            }
+          ]
+        }
+      },
+      {
+        "utilisateur": "finalement paiement par Wave",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Reçu",
+          "nom_vendeur": "Quincaillerie Centrale",
+          "client": {
+            "nom": "Koné",
+            "prenom": "Ibrahim"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": "Wave",
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Ciment",
+              "quantite": 5,
+              "unite": "sac",
+              "prix_unitaire": 4500,
+              "prix_total_ligne": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "prix_ambigus_distincts",
+    "requete_initiale": "[Type=Reçu,Vendeur:ETS Ivoire] Koné Ibrahim achète 2 ordinateurs à 150000 FCFA et 3 souris à 5000 FCFA. Paiement par Wave.",
+    "extraction_simulee": {
+      "statut": "incomplet",
+      "donnees_partielles": {
+        "type_document": "Reçu",
+        "nom_vendeur": "ETS Ivoire",
+        "client": {
+          "nom": "Koné",
+          "prenom": "Ibrahim"
+        },
+        "devise": "FCFA",
+        "moyen_paiement": "Wave",
+        "remise_pourcent": 0,
+        "tva_pourcent": 0,
+        "conditions_paiement": null,
+        "articles": [
+          {
+            "produit": "Ordinateur",
+            "quantite": 1,
+            "unite": "pièce",
+            "prix_unitaire": null,
+            "prix_total_ligne": null
+          },
+          {
+            "produit": "Souris",
+            "quantite": 1,
+            "unite": "pièce",
+            "prix_unitaire": 5000,
+            "prix_total_ligne": null
+          }
+        ]
+      },
+      "infos_manquantes": [
+        "clarification_prix_unitaire_ou_total"
+      ],
+      "question_utilisateur": "Question erronée du modèle"
+    },
+    "statut_initial": "incomplet",
+    "tours": [
+      {
+        "utilisateur": "pour les souris c’est unitaire",
+        "accepte": false,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Reçu",
+            "nom_vendeur": "ETS Ivoire",
+            "client": {
+              "nom": "Koné",
+              "prenom": "Ibrahim"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": "Wave",
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Ordinateur",
+                "quantite": 2,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null,
+                "prix_mentionne": 150000
+              },
+              {
+                "produit": "Souris",
+                "quantite": 3,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null,
+                "prix_mentionne": 5000
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "clarification_prix_unitaire_ou_total"
+          ],
+          "question_utilisateur": "Pour l’article 1 (Ordinateur), les 150000 FCFA correspondent-ils au prix unitaire ou au montant global ?"
+        }
+      },
+      {
+        "utilisateur": "prix unitaire",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Reçu",
+            "nom_vendeur": "ETS Ivoire",
+            "client": {
+              "nom": "Koné",
+              "prenom": "Ibrahim"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": "Wave",
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Ordinateur",
+                "quantite": 2,
+                "unite": "pièce",
+                "prix_unitaire": 150000,
+                "prix_total_ligne": null
+              },
+              {
+                "produit": "Souris",
+                "quantite": 3,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null,
+                "prix_mentionne": 5000
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "clarification_prix_unitaire_ou_total"
+          ],
+          "question_utilisateur": "Pour l’article 2 (Souris), les 5000 FCFA correspondent-ils au prix unitaire ou au montant global ?"
+        }
+      },
+      {
+        "utilisateur": "prix total",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Reçu",
+          "nom_vendeur": "ETS Ivoire",
+          "client": {
+            "nom": "Koné",
+            "prenom": "Ibrahim"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": "Wave",
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Ordinateur",
+              "quantite": 2,
+              "unite": "pièce",
+              "prix_unitaire": 150000,
+              "prix_total_ligne": null
+            },
+            {
+              "produit": "Souris",
+              "quantite": 3,
+              "unite": "pièce",
+              "prix_unitaire": null,
+              "prix_total_ligne": 5000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "correction_devise",
+    "requete_initiale": "[Type=Reçu,Vendeur:Tech Afrique] Diomandé Alain achète un ordinateur à 250000 FCFA et un clavier à 30 euros. Paiement par Wave.",
+    "extraction_simulee": {
+      "statut": "incomplet",
+      "donnees_partielles": {
+        "type_document": "Reçu",
+        "nom_vendeur": "ETS Ivoire",
+        "client": {
+          "nom": "Diomandé",
+          "prenom": "Alain"
+        },
+        "devise": "FCFA",
+        "moyen_paiement": "Wave",
+        "remise_pourcent": 0,
+        "tva_pourcent": 0,
+        "conditions_paiement": null,
+        "articles": [
+          {
+            "produit": "Ordinateur",
+            "quantite": 1,
+            "unite": "pièce",
+            "prix_unitaire": 250000,
+            "prix_total_ligne": null
+          },
+          {
+            "produit": "Clavier",
+            "quantite": 1,
+            "unite": "pièce",
+            "prix_unitaire": 30,
+            "prix_total_ligne": null
+          }
+        ]
+      },
+      "infos_manquantes": [
+        "clarification_prix_unitaire_ou_total"
+      ],
+      "question_utilisateur": "Question erronée du modèle"
+    },
+    "statut_initial": "erreur_devise",
+    "tours": [
+      {
+        "utilisateur": "FCFA",
+        "accepte": false,
+        "statut_attendu": "erreur_devise",
+        "etat_attendu": {
+          "statut": "erreur_devise",
+          "message": "Plusieurs devises apparaissent (FCFA et EUR). Corrigez explicitement le montant et la devise de chaque article concerné, ou reformulez avec /nouveau ; aucune conversion automatique."
+        }
+      },
+      {
+        "utilisateur": "le clavier coûte 20000 FCFA l’unité",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Reçu",
+          "nom_vendeur": "Tech Afrique",
+          "client": {
+            "nom": "Diomandé",
+            "prenom": "Alain"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": "Wave",
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Ordinateur",
+              "quantite": 1,
+              "unite": "pièce",
+              "prix_unitaire": 250000,
+              "prix_total_ligne": null
+            },
+            {
+              "produit": "Clavier",
+              "quantite": 1,
+              "unite": "pièce",
+              "prix_unitaire": 20000,
+              "prix_total_ligne": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "correction_quantite_et_global",
+    "requete_initiale": "[Type=Facture,Vendeur:Q] Koné Ibrahim achète 5 sacs de ciment pour un montant global de 25000 FCFA.",
+    "extraction_simulee": {
+      "statut": "incomplet",
+      "donnees_partielles": {
+        "type_document": "Facture",
+        "nom_vendeur": "ETS Ivoire",
+        "client": {
+          "nom": "Koné",
+          "prenom": "Ibrahim"
+        },
+        "devise": "FCFA",
+        "moyen_paiement": null,
+        "remise_pourcent": 0,
+        "tva_pourcent": 0,
+        "conditions_paiement": null,
+        "articles": [
+          {
+            "produit": "Ciment",
+            "quantite": 5,
+            "unite": "sac",
+            "prix_unitaire": 4500,
+            "prix_total_ligne": null
+          }
+        ]
+      },
+      "infos_manquantes": [
+        "clarification_prix_unitaire_ou_total"
+      ],
+      "question_utilisateur": "Question erronée du modèle"
+    },
+    "statut_initial": "complet",
+    "tours": [
+      {
+        "utilisateur": "finalement 7 sacs de ciment",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Facture",
+            "nom_vendeur": "Q",
+            "client": {
+              "nom": "Koné",
+              "prenom": "Ibrahim"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": null,
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Ciment",
+                "quantite": 7,
+                "unite": "sac",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "prix_article"
+          ],
+          "question_utilisateur": "Quel est le prix de l’article 1 (Ciment) ? Indiquez le montant et précisez unitaire ou global."
+        }
+      },
+      {
+        "utilisateur": "35000 FCFA au total",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Facture",
+          "nom_vendeur": "Q",
+          "client": {
+            "nom": "Koné",
+            "prenom": "Ibrahim"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": null,
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Ciment",
+              "quantite": 7,
+              "unite": "sac",
+              "prix_unitaire": null,
+              "prix_total_ligne": 35000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "sans_contexte",
+    "requete_initiale": "Frank Paul a acheté voiture 500 avec l’eau 300",
+    "extraction_simulee": {
+      "statut": "incomplet",
+      "donnees_partielles": {
+        "type_document": "Facture",
+        "nom_vendeur": "ETS Ivoire",
+        "client": {
+          "nom": "Frank",
+          "prenom": "Paul"
+        },
+        "devise": "FCFA",
+        "moyen_paiement": null,
+        "remise_pourcent": 0,
+        "tva_pourcent": 0,
+        "conditions_paiement": null,
+        "articles": [
+          {
+            "produit": "Voiture",
+            "quantite": 1,
+            "unite": "pièce",
+            "prix_unitaire": null,
+            "prix_total_ligne": null
+          },
+          {
+            "produit": "Eau",
+            "quantite": 1,
+            "unite": "pièce",
+            "prix_unitaire": null,
+            "prix_total_ligne": null
+          }
+        ]
+      },
+      "infos_manquantes": [
+        "clarification_prix_unitaire_ou_total"
+      ],
+      "question_utilisateur": "Question erronée du modèle"
+    },
+    "statut_initial": "incomplet",
+    "tours": [
+      {
+        "utilisateur": "une facture",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Facture",
+            "nom_vendeur": null,
+            "client": {
+              "nom": "Frank",
+              "prenom": "Paul"
+            },
+            "devise": null,
+            "moyen_paiement": null,
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Voiture",
+                "quantite": null,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              },
+              {
+                "produit": "Eau",
+                "quantite": null,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "nom_vendeur",
+            "devise",
+            "quantite_article",
+            "prix_article"
+          ],
+          "question_utilisateur": "Quel est le nom du vendeur ?"
+        }
+      },
+      {
+        "utilisateur": "Boutique Frank",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Facture",
+            "nom_vendeur": "Boutique Frank",
+            "client": {
+              "nom": "Frank",
+              "prenom": "Paul"
+            },
+            "devise": null,
+            "moyen_paiement": null,
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Voiture",
+                "quantite": null,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              },
+              {
+                "produit": "Eau",
+                "quantite": null,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "devise",
+            "quantite_article",
+            "prix_article"
+          ],
+          "question_utilisateur": "Dans quelle devise les montants sont-ils exprimés (FCFA, EUR, USD) ?"
+        }
+      },
+      {
+        "utilisateur": "FCFA",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Facture",
+            "nom_vendeur": "Boutique Frank",
+            "client": {
+              "nom": "Frank",
+              "prenom": "Paul"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": null,
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Voiture",
+                "quantite": null,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              },
+              {
+                "produit": "Eau",
+                "quantite": null,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "quantite_article",
+            "prix_article"
+          ],
+          "question_utilisateur": "Quelle est la quantité exacte de l’article 1 (Voiture) ?"
+        }
+      },
+      {
+        "utilisateur": "1",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Facture",
+            "nom_vendeur": "Boutique Frank",
+            "client": {
+              "nom": "Frank",
+              "prenom": "Paul"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": null,
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Voiture",
+                "quantite": 1,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              },
+              {
+                "produit": "Eau",
+                "quantite": null,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "prix_article",
+            "quantite_article"
+          ],
+          "question_utilisateur": "Quel est le prix de l’article 1 (Voiture) ? Indiquez le montant et précisez unitaire ou global."
+        }
+      },
+      {
+        "utilisateur": "500 FCFA unitaire",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Facture",
+            "nom_vendeur": "Boutique Frank",
+            "client": {
+              "nom": "Frank",
+              "prenom": "Paul"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": null,
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Voiture",
+                "quantite": 1,
+                "unite": "pièce",
+                "prix_unitaire": 500,
+                "prix_total_ligne": null
+              },
+              {
+                "produit": "Eau",
+                "quantite": null,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "quantite_article",
+            "prix_article"
+          ],
+          "question_utilisateur": "Quelle est la quantité exacte de l’article 2 (Eau) ?"
+        }
+      },
+      {
+        "utilisateur": "1",
+        "accepte": true,
+        "statut_attendu": "incomplet",
+        "etat_attendu": {
+          "statut": "incomplet",
+          "donnees_partielles": {
+            "type_document": "Facture",
+            "nom_vendeur": "Boutique Frank",
+            "client": {
+              "nom": "Frank",
+              "prenom": "Paul"
+            },
+            "devise": "FCFA",
+            "moyen_paiement": null,
+            "remise_pourcent": 0,
+            "tva_pourcent": 0,
+            "conditions_paiement": null,
+            "articles": [
+              {
+                "produit": "Voiture",
+                "quantite": 1,
+                "unite": "pièce",
+                "prix_unitaire": 500,
+                "prix_total_ligne": null
+              },
+              {
+                "produit": "Eau",
+                "quantite": 1,
+                "unite": "pièce",
+                "prix_unitaire": null,
+                "prix_total_ligne": null
+              }
+            ]
+          },
+          "infos_manquantes": [
+            "prix_article"
+          ],
+          "question_utilisateur": "Quel est le prix de l’article 2 (Eau) ? Indiquez le montant et précisez unitaire ou global."
+        }
+      },
+      {
+        "utilisateur": "300 FCFA unitaire",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Facture",
+          "nom_vendeur": "Boutique Frank",
+          "client": {
+            "nom": "Frank",
+            "prenom": "Paul"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": null,
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Voiture",
+              "quantite": 1,
+              "unite": "pièce",
+              "prix_unitaire": 500,
+              "prix_total_ligne": null
+            },
+            {
+              "produit": "Eau",
+              "quantite": 1,
+              "unite": "pièce",
+              "prix_unitaire": 300,
+              "prix_total_ligne": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "correction_identite",
+    "requete_initiale": "[Type=Facture,Vendeur:Q] Koné Ibrahim achète 5 sacs de ciment à 4500 FCFA l’unité.",
+    "extraction_simulee": {
+      "statut": "incomplet",
+      "donnees_partielles": {
+        "type_document": "Facture",
+        "nom_vendeur": "ETS Ivoire",
+        "client": {
+          "nom": "Koné",
+          "prenom": "Ibrahim"
+        },
+        "devise": "FCFA",
+        "moyen_paiement": null,
+        "remise_pourcent": 0,
+        "tva_pourcent": 0,
+        "conditions_paiement": null,
+        "articles": [
+          {
+            "produit": "Ciment",
+            "quantite": 5,
+            "unite": "sac",
+            "prix_unitaire": 4500,
+            "prix_total_ligne": null
+          }
+        ]
+      },
+      "infos_manquantes": [
+        "clarification_prix_unitaire_ou_total"
+      ],
+      "question_utilisateur": "Question erronée du modèle"
+    },
+    "statut_initial": "complet",
+    "tours": [
+      {
+        "utilisateur": "le prénom est Issa",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Facture",
+          "nom_vendeur": "Q",
+          "client": {
+            "nom": "Koné",
+            "prenom": "Issa"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": null,
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": null,
+          "articles": [
+            {
+              "produit": "Ciment",
+              "quantite": 5,
+              "unite": "sac",
+              "prix_unitaire": 4500,
+              "prix_total_ligne": null
+            }
+          ]
+        }
+      },
+      {
+        "utilisateur": "paiement à 30 jours",
+        "accepte": true,
+        "statut_attendu": "complet",
+        "etat_attendu": {
+          "statut": "complet",
+          "type_document": "Facture",
+          "nom_vendeur": "Q",
+          "client": {
+            "nom": "Koné",
+            "prenom": "Issa"
+          },
+          "devise": "FCFA",
+          "moyen_paiement": null,
+          "remise_pourcent": 0,
+          "tva_pourcent": 0,
+          "conditions_paiement": "Paiement à 30 jours",
+          "articles": [
+            {
+              "produit": "Ciment",
+              "quantite": 5,
+              "unite": "sac",
+              "prix_unitaire": 4500,
+              "prix_total_ligne": null
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
