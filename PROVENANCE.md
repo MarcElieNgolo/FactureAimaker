@@ -1,3 +1,9 @@
+# Provenance and attribution
+
+The project uses Qwen2.5-0.5B-Instruct, PyTorch, Transformers, PEFT, Accelerate, bitsandbytes, SQLite, ReportLab, Pillow and browser speech APIs. ChatGPT assisted with synthetic data, code, debugging, evaluation and documentation. The following historical notes preserve the original dataset attribution. Verify upstream licenses and redistribution rights before publication. The participant must disclose team contributions and any pre-existing work in the Devpost submission; these facts have not been independently established.
+
+## Historical dataset notes (original French retained for attribution)
+
 # Training data provenance — historical notes
 
 Verify original license terms and permissions before redistribution. AI assistance (ChatGPT) was used for code, synthetic data, evaluation and documentation.

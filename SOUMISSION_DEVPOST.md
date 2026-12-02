@@ -1,40 +1,29 @@
-# LaunchPad Hacks 2026 — proposed submission (English)
+# Devpost submission — Facture AI Maker
 
-**Project name:** Facturation — Voice-first Invoicing Studio
-
-**Elevator pitch:** Turn everyday spoken sales into reviewed invoice and receipt drafts, using a lightweight local AI model, contextual clarifications, and reliable financial checks.
+**Pitch:** Speak your sales. Skip the paperwork. A voice-first invoicing assistant powered by a locally fine-tuned language model.
 
 ## Inspiration
-Small merchants often describe sales verbally and then enter the same details manually. We wanted to reduce that repetition without letting a language model invent financial information.
+Manual invoice entry can be repetitive for small merchants. I wanted to explore a conversational alternative for French-speaking businesses.
 
 ## What it does
-Choose an invoice or receipt, describe a sale by voice or text, answer targeted questions, and review an editable draft. The application checks missing fields, prices, quantities, currencies and payment methods. Confirmed drafts become PDF documents, saved in a local history with optional seller branding and one-hour share access. A QR code points to the document's temporary consultation route. It does not execute payments or issue certified tax invoices.
+Facture AI Maker extracts sales details from speech or text, asks targeted questions, checks financial consistency and lets the seller review and confirm invoice or receipt drafts. It supports PDF and JSON export, document history, QR consultation and renewable one-hour sharing.
 
-## How we built it
-The prototype uses Qwen2.5-0.5B-Instruct with locally trained LoRA/QLoRA adapters, a Python validation and conversation engine, Decimal arithmetic, SQLite, ReportLab, and a browser-based HTML/CSS/JavaScript interface. Speech recognition and synthesis use browser capabilities. The underlying extraction model runs locally on a compatible NVIDIA GPU.
+## How I built it
+I combined a pretrained Qwen2.5-0.5B-Instruct model adapted with LoRA, contextual extraction, Python validation, SQLite, ReportLab and browser speech APIs. The model runs locally with GPU-first selection and CPU fallback.
 
-## Challenges we ran into
-Initial models sometimes confused unit prices with totals or asked for details that had already been provided. Preference optimization improved training metrics without consistently improving generated documents. We separated extraction from deterministic business validation, added conversation state, and tested regressions such as repeated product names and spoken quantities. Speech transcription can still misrecognize words, and users must review the draft.
-
-## Accomplishments that we're proud of
-We built an end-to-end prototype, from local model inference and voice interaction to PDF generation, document history and expiring access links. [Add the actual Windows demo/test results after testing. Do not claim unmeasured accuracy.]
-
-## What we learned
-A lower training loss does not necessarily imply a more reliable application. A compact language model can be paired with explicit rules, contextual state and human confirmation to make financial workflows safer and more understandable.
+## Challenges and learning
+Small-model extraction, ambiguous prices, speech transcription, context retention, GPU memory and database concurrency required iterative improvements. I learned that reliable AI applications need deterministic checks and explicit user review alongside model training.
 
 ## What's next
-Evaluate on diverse consented or anonymized transactions, improve speech recognition and article coverage, strengthen public deployment security, and validate fiscal requirements with local experts.
+Improve recognition of regional French accents, broaden real-world evaluation, and investigate secure deployment and local fiscal compliance.
 
-## Built with
-Python, PyTorch, Transformers, PEFT, bitsandbytes, Accelerate, Qwen2.5, SQLite, ReportLab, Pillow, HTML, CSS, JavaScript, Web Speech API.
+## Transparency
+The prototype does not issue certified fiscal invoices or execute payments. Browser speech services may be remote. Development used pretrained models, open-source libraries, synthetic data and ChatGPT assistance. Complete the team contribution and pre-existing-work disclosure before submission; see PROVENANCE.md.
 
-## Attribution and event work — complete before submission
-- Team members and individual contributions: [fill in]
-- Work completed between Oct 16 and Dec 4, 2026: [verify dates; describe your own implementation, experiments and testing]
-- Pre-existing work, third-party datasets/assets and licenses: [fill in after review]
-- Base model: Qwen2.5-0.5B-Instruct (https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct). Synthetic training data and AI assistance from ChatGPT were used during development (code, data generation, documentation and debugging). [Review and expand to match the actual contribution and provenance.]
-- Source repository / stable build link: [URL]
-- Demo video: [URL]
-- Screenshots: [attach]
+**Built with:** Python, PyTorch, Qwen, Transformers, PEFT, LoRA, SQLite, JavaScript, HTML, CSS, ReportLab, Web Speech API.
 
-Official event rules: https://launchpad-hacks.devpost.com/rules . Submit before Dec 4, 2026, 5 PM EST (22:00 UTC / Abidjan). Judging dates: Dec 5–9. Keep the judging material accessible throughout. Do not present fixture-based demo as actual model inference.
+**Source:** https://github.com/MarcElieNgolo/FactureAimaker
+
+**Download:** https://github.com/MarcElieNgolo/FactureAimaker/releases/tag/v1.0.0
+
+**Video:** Add the actual published walkthrough URL in Devpost.
