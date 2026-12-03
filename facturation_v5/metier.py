@@ -13,7 +13,7 @@ def identity_ok(x):
     return bool(text(x) and len(x.strip())<=180 and re.fullmatch(r"[^\W\d_]+(?:[ '\-’][^\W\d_]+)*",x.strip(),re.UNICODE) and not re.search(r"\b(?:euh|hein|ca (?:ne )?peut pas|ca (?:n'est|est) pas|c'est pas|je ne sais pas|je sais pas|attends|non pardon|inconnu|aucun|bonjour|bonsoir|merci|il a|elle a|il va|elle va|on a|j'ai|je suis|pas venu|n'a pas|le prix|la quantite|et lui|est passe|a achete|a pris|m'a achete)\b",norm(x)) and not re.search(r'[\r\n\d]',x))
 
 def payment_negated(x):
-    return bool(re.search(r"\b(?:pas|non|jamais)\s+(?:encore\s+)?(?:paye|payee|regle|reglee|par|en|de paiement)|\b(?:aucun|sans)\s+(?:moyen de )?paiement\b",norm(x)))
+    return bool(re.search(r"[.!?;]\s*non\s*[.!? ]*$|\b(?:pas|non|jamais)\s+(?:encore\s+)?(?:paye|payee|regle|reglee|par|en|de paiement)|\b(?:aucun|sans)\s+(?:moyen de )?paiement\b",norm(x)))
 
 def num(x, positive=False):
     if isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) or x<0 or (positive and x==0):return None
@@ -56,9 +56,9 @@ def product_pattern(p):
     return r'\b'+r"[\s'\-]+".join(re.escape(w.rstrip('sx') or w)+r'[sx]?' if len(w)>3 else re.escape(w) for w in words)+r'\b'
 
 QWORDS={'un':1,'une':1,'deux':2,'trois':3,'quatre':4,'cinq':5,'six':6,'sept':7,'huit':8,'neuf':9,'dix':10,'onze':11,'douze':12,'quinze':15,'vingt':20}
-UNITS={'sac':'sac','sacs':'sac','carton':'carton','cartons':'carton','bouteille':'bouteille','bouteilles':'bouteille','pot':'pot','pots':'pot','paire':'paire','paires':'paire','kg':'kg','kilo':'kg','kilos':'kg','litre':'litre','litres':'litre','piece':'pièce','pieces':'pièce','metre':'mètre','metres':'mètre','heure':'heure','heures':'heure','boite':'boîte','boites':'boîte'}
+UNITS={'sac':'sac','sacs':'sac','carton':'carton','cartons':'carton','bouteille':'bouteille','bouteilles':'bouteille','pot':'pot','pots':'pot','paire':'paire','paires':'paire','kg':'kg','kilo':'kg','kilos':'kg','litre':'litre','litres':'litre','piece':'pièce','pieces':'pièce','metre':'mètre','metres':'mètre','heure':'heure','heures':'heure','boite':'boîte','boites':'boîte','sachet':'sachet','sachets':'sachet'}
 QTY=r'(?:'+NUM+'|'+ '|'.join(QWORDS)+r')'
-QPRE=re.compile(r'(?<![\w])('+QTY+r')\s+(?:(?:('+ '|'.join(UNITS)+r')\s+(?:d[eu]\s+|des\s+|d\')?))?$',re.I)
+QPRE=re.compile(r'(?<![\w])('+QTY+r')\s+(?:seul[e]?\s+)?(?:(?:('+ '|'.join(UNITS)+r')\s+(?:d[eu]\s+|des\s+|d\')?))?$',re.I)
 # Monetary anchors are intentionally narrower than every possible free-text notation.
 MONEY=NUM+r'(?:\s*(?:k|mil|mille|milliers?))?'
 AMOUNT=re.compile(r'(?<![\w.,])('+MONEY+r')\s*(?:de\s+)?('+CUR+r')(?![a-z])',re.I)
@@ -130,6 +130,7 @@ class Session:
     def start(self,q,raw):
         self.d=extract_payload(raw);self.source=q;self.conflict=[];self.review=[];self.price_verified=set();self.product_verified=set();self.qty_verified=set();self.pending=None;self.active=True;self.notes=[]
         d=self.d; m=HEADER.match(q);body=q[m.end():] if m else q; s=norm(body)
+        if self.require_payment:s=re.sub(r'(?<=\d)\s+francais\s+cfa\b',' francs cfa',s)
         s=re.sub(r'(?<=\d)(?=[a-z]{2,}\b)(?!mil\b|mille\b|milliers?\b|fcfa\b|cfa\b|eur\b|usd\b|xof\b|xaf\b|euros?\b|dollars?\b|dollard\b)', ' ', s)
         if m:d['type_document']='Facture' if norm(m[1])=='facture' else 'Reçu';d['nom_vendeur']=m[2].strip()
         else:
@@ -146,7 +147,7 @@ class Session:
         if self.require_payment:
             for k,v in d['client'].items():
                 if not identity_ok(v):d['client'][k]=None
-        cs=currencies(body);self.conflict=cs if len(cs)>1 else []
+        cs=currencies(s);self.conflict=cs if len(cs)>1 else []
         d['devise']=cs[0] if len(cs)==1 and cs[0] in ('FCFA','EUR','USD') else None
         if cs==['XAF']:self.conflict=['XAF (non prise en charge)'];self.notes.append('XAF non pris en charge par le schéma historique : reformuler dans une devise supportée ou annuler.')
         ps=payments(body);d['moyen_paiement']=ps[0] if len(ps)==1 else None
@@ -195,12 +196,15 @@ class Session:
                 # A repeated mention after a correction may introduce a new quantity.
                 between=s[hits[0].end():hits[-1].start()]
                 if re.search(r'\b(?:pardon|finalement|rectifie|corrige|non)\b',between) and QPRE.search(between):hit=hits[-1]
-                elif any(QPRE.search(s[x.end():y.start()]) for x,y in zip(hits,hits[1:])):
+                elif any(QPRE.search(s[x.end():y.start()]) or (self.require_payment and re.search(r'\b(?:encore|autre[s]?|supplementaire[s]?|en plus|de plus)\b',s[x.end():y.start()])) for x,y in zip(hits,hits[1:])):
                     alignment_uncertain=True;continue
                 # Otherwise use the first mention, and the whole span to the next distinct product.
             matches.append((hit.start(),hit.end(),i))
         matches.sort()
         if alignment_uncertain or len({(x[0],x[1]) for x in matches})!=len(matches):
+            if self.require_payment:
+                self.repeated_evidence(s,mentions)
+                return self.result()
             self.review.append('montants_non_associes');matches=[]
         assigned=set(); allamount=list(AMOUNT.finditer(s))
         for j,(lo,hi,i) in enumerate(matches):
@@ -247,6 +251,52 @@ class Session:
         # Conflicting repeated currencies are not resolved by guessing. Restatement is required.
         return self.result()
 
+    def repeated_evidence(self,s,mentions):
+        """Resolve repeated mentions independently; never erase unrelated verified lines."""
+        occurrences=sorted((h.start(),h.end(),i) for i,hs in enumerate(mentions) for h in hs)
+        allamount=list(AMOUNT.finditer(s)); assigned=set(); quantities={}; prices={}; blocked=set()
+        for j,(lo,hi,i) in enumerate(occurrences):
+            prev=occurrences[j-1][1] if j else 0
+            end=occurrences[j+1][0] if j+1<len(occurrences) else len(s)
+            if lo<prev or (j+1<len(occurrences) and end<hi):
+                blocked.add(i)
+                if j:blocked.add(occurrences[j-1][2])
+                if j+1<len(occurrences):blocked.add(occurrences[j+1][2])
+                continue
+            prefix=s[prev:lo]; qm=QPRE.search(prefix)
+            if qm and i in quantities and re.search(r'\b(?:puis|ensuite|de nouveau)\b[^.!?;]{0,70}\b(?:achet\w*|pris|command\w*)\b',prefix):blocked.add(i)
+            if qm:
+                qty=QWORDS[qm[1]] if qm[1] in QWORDS else value(qm[1])
+                if num(qty,True) is not None:quantities.setdefault(i,[]).append((qty,UNITS.get(qm[2],'pièce')))
+            if re.search(r"\b(?:encore|autre[s]?|supplementaire[s]?|en plus|de plus)\s+(?:(?:un|une|des|deux|trois|\d+)\s+)?(?:seul[e]?\s+)?$",prefix) or re.search(r"\b(?:un|une|deux|trois|\d+)\s+autres?\s+$",prefix):blocked.add(i)
+            span=s[hi:end]
+            # A monetary anchor belongs to the closest preceding product unless it explicitly names the next one.
+            for h in AMOUNT.finditer(span):
+                if re.search(r'-\s*$',span[:h.start()]):continue
+                target=i; referential=bool(re.match(r'^\s*(?:qui est|est)\s*$',span[:h.start()]))
+                if j+1<len(occurrences) and re.fullmatch(r"\s+pour\s+(?:les|le|la|des|un|une)\s*",span[h.end():]):
+                    target=occurrences[j+1][2];referential=True
+                # A bare amount after an unrelated clause is not attached by proximity alone.
+                before=span[:h.start()]
+                if target==i and not re.fullmatch(r"\s*(?:(?:a|pour|de|est|qui est|c'est|au prix de|prix de|prix unitaire de|prix total de|pour un montant global de)\s*)?",before):continue
+                local=re.split(r"[.!?;]|\b(?:et il|et elle|ensuite|paiement|paye|reglement|remise|tva)\b",span[h.end():],maxsplit=1)[0]
+                k=price_kind(before+' '+local)
+                prices.setdefault(target,[]).append((value(h[1]),currency(h[2]),k,hi+h.start(),referential))
+        for i,a in enumerate(self.d['articles']):
+            qs=quantities.get(i,[]); ps=prices.get(i,[])
+            # A repeated independent purchase is not automatically merged, even at the same price.
+            if i in blocked or sum(not x[4] for x in ps)>1:continue
+            if qs and len({x[0] for x in qs})==1 and len({x[1] for x in qs})==1:
+                a['quantite'],a['unite']=qs[0];self.qty_verified.add(i)
+                if norm(a['produit'])=='eau' and a['unite']=='sachet' and not any(j!=i and 'sachet' in norm(b['produit']) for j,b in enumerate(self.d['articles'])):a['produit']='Sachet d’eau'
+            if ps and len({(x[0],x[1]) for x in ps})==1 and len({x[2] for x in ps if x[2]})<=1:
+                v,c=ps[0][:2];k=next((x[2] for x in ps if x[2]),None)
+                if num(v) is not None:
+                    a['prix']={'montant':v,'nature':k or ('unitaire' if i in self.qty_verified and a['quantite']==1 else 'ambigu'),'devise':c};self.price_verified.add(i)
+                    assigned.update(x[3] for x in ps)
+        if any(h.start() not in assigned for h in allamount):self.review.append('montants_non_associes')
+        if blocked:self.notes.append('Mentions répétées ambiguës : précisez les lignes concernées sans cumuler automatiquement.')
+
     def tasks(self):
         d=self.d; t=[]
         for i,a in enumerate(d['articles']):
@@ -278,6 +328,8 @@ class Session:
         if k=='conflit':return 'Plusieurs devises apparaissent ('+' et '.join(self.conflict)+'). Corrigez explicitement le montant et la devise de chaque article concerné, ou reformulez avec /nouveau ; aucune conversion automatique.'
         if k=='clarification_prix_unitaire_ou_total':return f"Pour {label}, les {a['prix']['montant']} {self.d['devise'] or ''} correspondent-ils au prix unitaire ou au montant global ?"
         if k=='produit_article':return f'Quel est le nom exact de {label} ?'
+        if k=='nom_client' and self.require_payment and not self.d['client']['prenom']:
+            return 'Quel est le nom du client ? Vous pouvez donner son nom puis son prénom, par exemple « Le client s’appelle Koné Ibrahim ». Pour un nom composé, précisez les deux champs.'
         if k=='prenom_client' and len((self.d['client']['nom'] or '').split())>1:
             return 'Précisez séparément le nom et le prénom du client (ex. « nom du client : Dupont ; prénom : Alain »).'
         if k=='prix_article':return f"Quel est le prix de {label} ? Indiquez le montant et précisez unitaire ou global."

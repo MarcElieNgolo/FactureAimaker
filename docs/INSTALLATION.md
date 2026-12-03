@@ -48,3 +48,15 @@ Stop the server with Ctrl+C. Back up the SQLite database with the server stopped
 
 ## v1.2 welcome and context
 No new dependency is required. The historical system prompt is retained. Use `--reextract-all` only to audit every accepted clarification with the model; normal mode is faster. The spoken guide may require a browser click. The English guide does not translate transaction input.
+
+## First launch and registration (v1.3.1)
+After startup, create a local seller account with a **new, unused seller name** and a password of 8–128 characters. No pre-existing account or shared password is required. If a name is taken, use your original password to sign in or register a different name. See the [illustrated guide](USER_GUIDE.md).
+
+If `ModuleNotFoundError: No module named 'reportlab'` occurs, check that the virtual environment is active and install the Studio requirements using the same Python interpreter. For example:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r .\facturation_v5\requirements_studio.txt
+.\.venv\Scripts\python.exe .\facturation_v5\studio.py --prompt-original
+```
+
+The normal command prefers GPU and falls back to CPU when supported. Avoid `--offline` on a fresh installation unless the base model is already cached. A fresh-machine installation has not yet been independently verified.

@@ -22,3 +22,6 @@ Key files: `facturation_v5/studio.py`, `modele.py`, `dialogue.py`, `metier.py`, 
 
 ## Document archive
 The `/documents` page calls authenticated `/api/archive`. SQLite filters owner-scoped JSON metadata, with normalized text search and bounded count/page queries. The API returns only summary metadata, not PDF blobs or bearer hashes. PDF/JSON and share actions retain owner checks. No LLM inference is needed for archive search.
+
+## v1.3.1 clarification and account handling
+The system checks repeated product mentions independently and preserves verified facts. Simple name and payment clarifications can be applied directly instead of generating a new JSON response. A narrow context-specific speech alias may map “Weva” to Wave only when payment is requested; uncertain or contradictory values require review. Account lookup normalizes case and whitespace without bypassing the original password. The selected model adapter is unchanged.

@@ -5,7 +5,7 @@ from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from metier import Session, HEADER, empty, num, text, identity_ok, norm
-from dialogue import greeting, rich_turn, simple_field, merge_turn, grounded_subset, contextual_text, task_label, changed_label
+from dialogue import greeting, rich_turn, simple_field, merge_turn, grounded_subset, contextual_text, task_label, changed_label, direct_identity, voice_payment_alias
 
 ROOT=Path(__file__).resolve().parent
 PAY=['Espèces','Wave','Orange Money','MTN MoMo','Moov Money','Virement','Carte bancaire','Chèque']
@@ -103,12 +103,18 @@ class Workspace:
         # go to the model with original context, not as a new standalone sale.
         self.emit('extraction','Analyse de la précision et de la question en attente.')
         compound=rich_turn(q) or (len(q.split())>=4 and bool(re.search(r'[;.!?]|\bet\b',q.strip(' .!?'),re.I)))
-        if simple_field(self.session,q):ok=True
+        direct=voice_payment_alias(self.session,q)
+        if direct is None:direct=direct_identity(self.session,q)
+        if direct is not None:
+            ok,notice=direct
+            if ok:self.messages.append({'role':'assistant','text':notice})
+        elif simple_field(self.session,q):ok=True
         elif not compound and self.session.pending and self.session.pending[0]=='articles':pass
         elif not compound or ';' in q:
             trial=copy.deepcopy(self.session);_,ok=trial.reply(q)
             if ok:self.session=trial
-        if not ok and compound and not self.session.conflict and not self.session.tasks():
+        if direct is not None:pass
+        elif not ok and compound and not self.session.conflict and not self.session.tasks():
             notice='Le brouillon est déjà complet. Pour une autre vente, choisissez Nouveau document ; pour une correction, indiquez le champ précis.'
         elif not ok and not self.session.conflict and (compound or (self.session.pending and self.session.pending[0]=='articles')):
             # The current verified JSON and latest clarification are given to the LLM.

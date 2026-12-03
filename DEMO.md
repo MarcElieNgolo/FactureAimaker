@@ -2,7 +2,7 @@
 
 0:00–0:20: Explain the manual-entry problem and introduce Facture AI Maker.
 
-0:20–0:40: Show seller registration and the voice workspace.
+0:20–0:40: Show seller registration with a new, unused fictional business name and password (no shared demo account is required), then the voice workspace.
 
 0:40–1:25: Dictate the fictional table sale used in the screenshots. Answer the payment question with Wave. Show actual extraction events and review.
 

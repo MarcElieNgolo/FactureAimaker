@@ -23,7 +23,16 @@ def simple_field(s,q):
     a=norm(q).strip(' .!?');d=s.d
     if s.conflict:return False
     ps=payments(a)
-    if len(ps)==1 and not payment_negated(a) and re.fullmatch(r"(?:(?:euh|eh bien|oui|non|finalement)[ ,]+)?(?:(?:il|elle|le client)\s+a\s+paye\s+|(?:paiement|reglement|moyen de paiement)\s*(?:est|c'est|:)?\s*)?(?:c'est )?(?:un |une )?(?:en |par |avec |via )?(?:wav(?:e)?|orange money|om|mtn momo|mtn money|momo|moov money|moov|espec(?:e|es)?|liquide|cash|virement(?: bancaire)?|carte(?: bancaire)?|cheque)",a):
+    # Accept bounded spoken payment answers, including repeated words and an affirmative tail.
+    payment_form=re.sub(r'[.!?,;]+',' ',a).strip()
+    payment_form=re.sub(r'\s+',' ',payment_form)
+    payment_form=re.sub(r"^(?:(?:euh|eh bien|oui|finalement) )+",'',payment_form)
+    payment_form=re.sub(r"^(?:ce sera|ca sera|c'est|il a paye|elle a paye|le client a paye|paiement(?: prevu)?(?: est)?|reglement(?: est)?|moyen de paiement(?: est)?) ",'',payment_form)
+    payment_form=re.sub(r"^(?:un |une )?(?:en |par |avec |via )?",'',payment_form)
+    payment_form=re.sub(r"(?: oui)+$",'',payment_form)
+    pay_pattern=r"wav(?:e)?|orange money|om|mtn momo|mtn money|momo|moov money|moov|espec(?:e|es)?|liquide|cash|virement(?: bancaire)?|carte(?: bancaire)?|cheque"
+    direct=bool(re.fullmatch(r"(?P<method>"+pay_pattern+r")(?: (?P=method))*",payment_form))
+    if len(ps)==1 and not payment_negated(a) and direct:
         if d['moyen_paiement'] not in (None,ps[0]) and not re.search(r'\b(?:finalement|correction|non)\b',a):return False
         d['moyen_paiement']=ps[0];s.review=[x for x in s.review if x!='paiement_multiple'];s.result();return True
     cs=currencies(a)
@@ -31,6 +40,62 @@ def simple_field(s,q):
         if d['devise'] not in (None,cs[0]) or any(x['prix']['devise'] not in (None,cs[0]) for x in d['articles']):return False
         d['devise']=cs[0];s.result();return True
     return False
+
+
+def direct_identity(session,q):
+    """Recognise a standalone full-name answer; don't send it through the LLM.
+    Two unlabelled words use the studio's displayed surname-first convention.
+    Compound names need explicit field labels unless a known component anchors them.
+    """
+    if not session.pending or session.pending[0] not in ('nom_client','prenom_client') or session.conflict:
+        return None
+    m=re.fullmatch(r"(?:(?:euh|eh bien|oui)[ ,]+)?(?:le client|la cliente|il|elle)\s+s['’]appelle\s+(.+?)",q.strip(' .!?'),re.I)
+    if not m:return None
+    val=m[1].strip(); a=norm(val)
+    # A genuine multi-field sentence remains on the contextual model path.
+    if re.search(r"[.;!?]|\b(?:a paye|paie|a achete|a pris|m'a achete|paiement|a commande)\b",a):return None
+    if not identity_ok(val) or payments(val) or currencies(val) or re.search(r"\b(?:et|ou|mais|donc|voila|oui|non|pas|peut|etre|inconnu|client|nom|prenom|monsieur|madame|je|tu|il|elle|est|s'appelle|aucun|desole|merci|ok|wifi|weva)\b",a):
+        return False,'Indiquez le nom et le prénom séparément, par exemple « nom du client : Paul ; prénom : André ».'
+    parts=val.split(); d=session.d['client']; known_nom=d['nom'];known_pre=d['prenom']
+    if known_nom:
+        n=len(known_nom.split())
+        if len(parts)>n and norm(' '.join(parts[:n]))==norm(known_nom):
+            proposed=(' '.join(parts[:n]),' '.join(parts[n:]))
+        else:return False,'Le nom déjà enregistré ne correspond pas. Précisez uniquement le prénom ou corrigez le formulaire.'
+    elif known_pre:
+        n=len(known_pre.split())
+        if len(parts)>n and norm(' '.join(parts[-n:]))==norm(known_pre):
+            proposed=(' '.join(parts[:-n]),' '.join(parts[-n:]))
+        else:return False,'Le prénom déjà enregistré ne correspond pas. Précisez uniquement le nom ou corrigez le formulaire.'
+    elif len(parts)==2:proposed=tuple(parts)
+    elif len(parts)==1:
+        d[session.pending[0].split('_')[0]]=val;session.result()
+        return True,'Identité partielle enregistrée.'
+    else:return False,'Pour un nom composé, indiquez « nom du client : … ; prénom : … ».'
+    if any(not identity_ok(x) for x in proposed):return False,'Précisez séparément le nom et le prénom.'
+    if (known_nom and norm(known_nom)!=norm(proposed[0])) or (known_pre and norm(known_pre)!=norm(proposed[1])):
+        return False,'Cette identité contredit les données déjà enregistrées. Corrigez le formulaire.'
+    d['nom']=known_nom or proposed[0];d['prenom']=known_pre or proposed[1];session.result()
+    return True,f"Nom : {d['nom']} ; prénom : {d['prenom']}. Vérifiez l’ordre lors de la relecture."
+
+
+def voice_payment_alias(session,q):
+    """Narrow ASR repair, only when payment is explicitly requested."""
+    if session.conflict or session.pending!=('moyen_paiement',None):return None
+    a=norm(q).strip(' .!?')
+    a=re.sub(r'[.!?,;]+',' ',a);a=re.sub(r'\s+',' ',a).strip()
+    a=re.sub(r"^(?:(?:euh|eh bien|oui) )+",'',a)
+    a=re.sub(r"^(?:ce sera|c'est|paiement(?: prevu)?(?: est)?|il a paye) ",'',a)
+    a=re.sub(r'^(?:par |en |via )','',a);a=re.sub(r'(?: oui)+$','',a)
+    if re.fullmatch(r'weva(?: weva)*',a):
+        if session.d['moyen_paiement'] not in (None,'Wave'):return False,'Le paiement enregistré est différent. Corrigez le formulaire.'
+        session.d['moyen_paiement']='Wave';session.review=[x for x in session.review if x!='paiement_multiple'];session.result()
+        return True,'« Weva » interprété comme Wave. Vérifiez le moyen de paiement avant confirmation.'
+    if re.fullmatch(r'wi[ -]?fi(?: wi[ -]?fi)*',a):
+        return False,'« Wifi » n’est pas un moyen de paiement. Dites Wave, espèces, carte ou virement, ou choisissez dans le formulaire.'
+    if re.search(r'\b(?:weva|wi[ -]?fi)\b',a) and not rich_turn(q):
+        return False,'Moyen de paiement incertain ou contradictoire. Indiquez un seul moyen de paiement ou choisissez dans le formulaire.'
+    return None
 
 
 def merge_turn(old, new, utterance, recover_original=False):

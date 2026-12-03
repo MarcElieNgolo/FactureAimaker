@@ -6,7 +6,7 @@
 Manual invoice entry can be repetitive for small merchants. I wanted to explore a conversational alternative for French-speaking businesses.
 
 ## What it does
-Facture AI Maker extracts sales details from speech or text, asks targeted questions, checks financial consistency and lets the seller review and confirm invoice or receipt drafts. It supports PDF and JSON export, document history, QR consultation and renewable one-hour sharing.
+Facture AI Maker extracts sales details from speech or text, asks targeted questions, checks financial consistency and lets the seller review and confirm invoice or receipt drafts. It supports PDF and JSON export, a searchable paginated archive with customer/date filters, QR consultation and renewable one-hour sharing. The verified JSON draft preserves accepted information across clarification turns.
 
 ## How I built it
 I combined a pretrained Qwen2.5-0.5B-Instruct model adapted with LoRA, contextual extraction, Python validation, SQLite, ReportLab and browser speech APIs. The model runs locally with GPU-first selection and CPU fallback.
@@ -24,6 +24,10 @@ The prototype does not issue certified fiscal invoices or execute payments. Brow
 
 **Source:** https://github.com/MarcElieNgolo/FactureAimaker
 
-**Download:** https://github.com/MarcElieNgolo/FactureAimaker/releases/tag/v1.0.0
+**Download:** https://github.com/MarcElieNgolo/FactureAimaker/releases/latest
+
+**First use:** create your own local seller account with a new, unused business name and password; no demo credentials are required. See [installation](https://github.com/MarcElieNgolo/FactureAimaker/blob/main/docs/INSTALLATION.md) and [user guide](https://github.com/MarcElieNgolo/FactureAimaker/blob/main/docs/USER_GUIDE.md).
 
 **Video:** Add the actual published walkthrough URL in Devpost.
+
+**Evaluation:** 67 automated tests passed on the developer's Windows machine. These are software tests, not a model accuracy score. A real multi-item EUR transaction was completed after two price clarifications, with the correct total of 1,440 EUR.

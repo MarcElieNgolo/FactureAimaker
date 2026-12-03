@@ -1,5 +1,5 @@
 """Voice-first local server. Accounts stored locally, drafts isolated by session."""
-import argparse, base64, hashlib, hmac, json, re, secrets, sqlite3, threading, webbrowser, time
+import argparse, base64, hashlib, hmac, json, re, secrets, sqlite3, threading, webbrowser, time, unicodedata
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
@@ -19,6 +19,9 @@ class Accounts:
         with self.lock:
             if self.db is not None:
                 self.db.close();self.db=None
+    @staticmethod
+    def name_key(name):
+        return ' '.join(unicodedata.normalize('NFC',name).casefold().split())
     def register(self,name,password,logo=None):
         if not isinstance(name,str) or not 2<=len(name.strip())<=100 or any(c in name for c in '[],\r\n'):raise ValueError('Nom vendeur invalide (2 à 100 caractères, sans crochets ni virgule).')
         if not isinstance(password,str) or not 8<=len(password)<=128:raise ValueError('Mot de passe : 8 caractères minimum, 128 maximum.')
@@ -31,6 +34,9 @@ class Accounts:
         try:
             # Roll back on every failed insert, including duplicate usernames.
             with self.lock,self.db:
+                self.db.execute('BEGIN IMMEDIATE')
+                if any(self.name_key(r[0])==self.name_key(name) for r in self.db.execute('SELECT name FROM users')):
+                    raise ValueError('Ce nom est déjà utilisé. Connectez-vous.')
                 self.db.execute('INSERT INTO users VALUES(?,?,?,?)',(name.strip(),salt,digest,logo or None))
         except sqlite3.IntegrityError:raise ValueError('Ce nom est déjà utilisé. Connectez-vous.')
         return {'name':name.strip(),'logo':logo or None}
@@ -40,6 +46,9 @@ class Accounts:
         if not isinstance(name,str) or not isinstance(password,str) or len(password)>128:raise ValueError('Identifiants incorrects.')
         with self.lock:
             row=self.db.execute('SELECT * FROM users WHERE name=?',(name.strip(),)).fetchone()
+            if row is None:
+                candidates=[r[0] for r in self.db.execute('SELECT name FROM users') if self.name_key(r[0])==self.name_key(name)]
+                if len(candidates)==1:row=self.db.execute('SELECT * FROM users WHERE name=?',(candidates[0],)).fetchone()
         salt=row[1] if row else '00'*16;digest=self.hash(password,salt)
         if not row or not hmac.compare_digest(digest,row[2]):raise ValueError('Identifiants incorrects.')
         return {'name':row[0],'logo':row[3]}

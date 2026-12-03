@@ -3,7 +3,14 @@
 The screenshots below are from the actual French interface. English captions explain the workflow. Use fictional customer data.
 
 ## 1. Create a seller account
-Enter a business name (2–100 characters) and password (8–128 characters). Optionally upload a PNG, JPEG or WebP logo up to 500 KB. Select **Créer mon espace**. Returning users select **J’ai déjà un compte**.
+No demo credentials are needed. Create your own local seller account:
+
+1. Enter a new business name that is not already registered on this installation (2–100 characters; no commas or square brackets). Example: `Demo Shop 482`; choose a different name or suffix if it is taken.
+2. Choose a password (8–128 characters) and keep it for later use.
+3. Optionally upload a PNG, JPEG or WebP logo up to 500 KB.
+4. Select **Créer mon espace** (Create my account).
+
+If the name already exists, the interface switches to login. Select **J’ai déjà un compte** (I already have an account) and use the original password, or return to registration with a new name. Case and whitespace variations do not create separate accounts when the name is equivalent. The seller name appears on the documents. A fresh release has no bundled user database.
 
 ![Registration](../media/screenshots/01_registration.png)
 
@@ -55,3 +62,12 @@ python .\facturation_v5\studio.py --share-lan --share-base "http://192.168.1.20:
 ```
 
 Replace the example IP with the real host IP. Allow the sharing port only on the private network. The host must remain running. The main server remains local. Public internet sharing requires a separately configured HTTPS endpoint; none is bundled. Do not expose the main server or use an expiring document link as the Devpost demo link.
+
+## 9. Additional v1.3.1 screenshots
+The following actual screenshots show a completed single-item draft and its confirmed invoice preview (100 FCFA, Wave). They are not screenshots of the standalone PDF.
+
+![Completed draft](../media/screenshots/10_completed_draft.png)
+
+![Confirmed invoice preview](../media/screenshots/11_confirmed_invoice.png)
+
+Short, explicit clarifications are processed without unnecessary model generation in normal mode. For ambiguous prices, answer whether the amount is per item or for the whole line. For an identity, explicitly state the surname and first name if their order is unclear.

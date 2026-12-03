@@ -73,3 +73,16 @@ L'inscription comporte des indications, une validation des champs, un aperçu du
 ## v1.2 JSON memory verification
 
 Run `python -m unittest discover -s facturation_v5 -p "tests_*.py" -v` from the project root. 55 tests passed in Linux, including seven successive clarifications with deliberately incomplete simulated model responses, and masking unverified fields in the prompt. Browser audio, Windows and the trained model require manual validation.
+
+
+## v1.3 — Repeated mentions and account access
+
+The original model and structured memory remain unchanged. Evidence is checked per product occurrence when repeated mentions make the original alignment uncertain. Repeated identical clarifications can recover quantities and prices without deleting unrelated verified lines. Explicit additional purchases, conflicting prices and unresolved monetary anchors still require review. The exact transcription variant `3000 français CFA` is recognized as a CFA amount in the Studio, and `une seule table` as quantity one. A package explicitly named in the source (e.g. a sachet of water) is not treated as a litre. Simple payment answers such as `Wave Wave` or `Ce sera Wave. Oui.` are handled directly without another model call in normal mode.
+
+Existing account names may be entered with different letter case and whitespace. Accents are preserved, legacy ambiguous names require an exact match, and the original stored owner identifier is kept. Duplicate registration switches the interface to login; the original password remains required. No database migration or password reset is performed.
+
+Run `python -m unittest discover -s facturation_v5 -p "tests_*.py" -v`. The v1.3 suite passes 62 tests in Linux, including the two exact reported transcripts with simulated model output and account normalization. This is not a real-model accuracy benchmark. Verify live speech, browser login and actual model inference on Windows before publishing.
+
+### v1.3.1 — Short spoken clarifications
+
+Standalone full-name answers are handled without another model generation in normal mode. The surname-first convention is explicitly announced for review; uncertain compound names require separate fields. A narrowly scoped transcription repair interprets “Weva” as Wave only in the payment question, with visible and spoken feedback. “Wifi” is not accepted as a payment method. Ambiguous prices still require clarification. Run `python facturation_v5/tests_short_clarifications.py` from the release directory. Tests use simulated extraction; real speech and model performance must be validated separately.
